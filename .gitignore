@@ -1,10 +1,37 @@
+# Environment & secrets
 .env
+.env.local
+.env.*.local
+
+# Python
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
-dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / frontend build
 node_modules/
+dist/
+*.tsbuildinfo
+DocuFlow-frontend/docuflow/
+
+# OS & editor
 .DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs & temp
 *.log
+_archived/
+
+# Local exports / samples (optional — keep out of repo)
+*.docx
+*.pdf
+*.zip
