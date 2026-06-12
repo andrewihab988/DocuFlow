@@ -1,7 +1,7 @@
 import re
 from dataclasses import dataclass
 
-from app.services.mermaid_validator import normalize_mermaid_blocks
+from app.services.mermaid_validator import normalize_mermaid_blocks, trim_mermaid_source
 
 _MERMAID_BLOCK_PATTERN = re.compile(
     r"```mermaid\s*\n(.*?)```",
@@ -53,7 +53,7 @@ def extract_diagrams(markdown: str) -> list[ExtractedDiagram]:
     diagrams: list[ExtractedDiagram] = []
 
     for index, match in enumerate(_MERMAID_BLOCK_PATTERN.finditer(normalized)):
-        source = match.group(1).strip("\n")
+        source = trim_mermaid_source(match.group(1).strip("\n"))
         diagrams.append(
             ExtractedDiagram(
                 id=f"diagram-{index}",

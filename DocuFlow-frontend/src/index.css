@@ -51,7 +51,8 @@ body {
 .workspace {
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .workspace-header {
@@ -98,9 +99,11 @@ body {
 
 .workspace-split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   flex: 1;
   min-height: 0;
+  min-width: 0;
+  overflow: hidden;
 }
 
 @media (max-width: 900px) {
@@ -116,7 +119,21 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
   border-right: 1px solid var(--border-subtle);
+}
+
+.panel-header {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
 }
 
 .panel-output {
@@ -129,16 +146,6 @@ body {
     border-bottom: 1px solid var(--border-subtle);
     max-height: 50vh;
   }
-}
-
-.panel-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
 }
 
 .panel-title {
@@ -161,6 +168,7 @@ body {
   padding: 16px 20px;
   gap: 12px;
   min-height: 0;
+  min-width: 0;
 }
 
 .panel-body-scroll {
@@ -168,9 +176,15 @@ body {
 }
 
 .panel-footer {
+  flex-shrink: 0;
   padding: 12px 20px;
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-surface);
+}
+
+.panel-input .panel-footer {
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 2;
 }
 
 .model-badge {
@@ -443,6 +457,9 @@ body {
   font-size: 14px;
   line-height: 1.7;
   color: var(--text-primary);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .markdown-body h1,
@@ -585,11 +602,14 @@ body {
   overflow: auto;
   display: flex;
   justify-content: center;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .mermaid-container svg {
   max-width: 100%;
   height: auto;
+  flex-shrink: 0;
 }
 
 .mermaid-error {
@@ -659,6 +679,8 @@ body {
   margin-bottom: 24px;
   padding-bottom: 20px;
   border-bottom: 1px solid var(--border-subtle);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .section-diagrams-middle {
@@ -670,11 +692,15 @@ body {
   border-radius: var(--radius);
   padding-left: 4px;
   padding-right: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .full-doc-layout {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .section-diagrams-title {
@@ -760,6 +786,8 @@ body {
   border-radius: var(--radius);
   background: #0c1018;
   overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .diagram-card-header {

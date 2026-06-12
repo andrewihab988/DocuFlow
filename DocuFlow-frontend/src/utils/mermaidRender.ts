@@ -1,5 +1,6 @@
 import mermaid from 'mermaid'
 import { MERMAID_THEME_CONFIG } from '../config/mermaidTheme'
+import { trimMermaidSource } from './markdownRepair'
 import { sanitizeMermaidSource } from './mermaidSanitize'
 
 const RENDER_TIMEOUT_MS = 25_000
@@ -42,7 +43,7 @@ export async function renderMermaidSvg(source: string): Promise<string> {
   try {
     ensureMermaid()
     const id = `mermaid-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
-    const sanitized = sanitizeMermaidSource(source)
+    const sanitized = sanitizeMermaidSource(trimMermaidSource(source))
     const svg = await withTimeout(
       mermaid.render(id, sanitized).then((result) => result.svg),
       RENDER_TIMEOUT_MS,

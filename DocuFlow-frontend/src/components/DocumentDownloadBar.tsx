@@ -26,7 +26,7 @@ export function DocumentDownloadBar({
   const [exportStatus, setExportStatus] = useState<string | null>(null)
   const [exportError, setExportError] = useState<string | null>(null)
 
-  const currentMarkdown = contentForView(documentation, activeView)
+  const currentMarkdown = contentForView(documentation, activeView) ?? documentation
   const exportDiagramIds = useMemo(() => {
     if (activeView === 'full') {
       return findMermaidBlocks(documentation).map((block) => block.id)

@@ -8,9 +8,11 @@ import {
   getDiagramIdsForView,
   hasHldSection,
   hasLldSection,
+  prepareDocumentation,
   splitDocumentation,
   type DocView,
 } from '../utils/splitDocumentation'
+import { repairMermaidFences } from '../utils/markdownRepair'
 
 const LazyDocumentDownloadBar = lazy(() =>
   import('./DocumentDownloadBar').then((module) => ({
@@ -45,33 +47,38 @@ export function DocumentationPanel({
 }: DocumentationPanelProps) {
   const [activeView, setActiveView] = useState<DocView>('full')
 
-  const missingHld = documentation ? !hasHldSection(documentation) : false
-  const missingLld = documentation ? !hasLldSection(documentation) : false
+  const preparedDocumentation = useMemo(() => {
+    if (!documentation) return null
+    return prepareDocumentation(repairMermaidFences(documentation), projectName)
+  }, [documentation, projectName])
+
+  const missingHld = preparedDocumentation ? !hasHldSection(preparedDocumentation) : false
+  const missingLld = preparedDocumentation ? !hasLldSection(preparedDocumentation) : false
 
   const visibleContent = useMemo(() => {
-    if (!documentation) return null
-    return contentForView(documentation, activeView)
-  }, [documentation, activeView])
+    if (!preparedDocumentation) return null
+    return contentForView(preparedDocumentation, activeView)
+  }, [preparedDocumentation, activeView])
 
   const { hld: hldContent, lld: lldContent } = useMemo(() => {
-    if (!documentation) return { hld: null, lld: null }
-    return splitDocumentation(documentation)
-  }, [documentation])
+    if (!preparedDocumentation) return { hld: null, lld: null }
+    return splitDocumentation(preparedDocumentation)
+  }, [preparedDocumentation])
 
   const hldDiagramIds = useMemo(() => {
-    if (!documentation) return []
-    return getDiagramIdsForView(documentation, 'hld') ?? []
-  }, [documentation])
+    if (!preparedDocumentation) return []
+    return getDiagramIdsForView(preparedDocumentation, 'hld') ?? []
+  }, [preparedDocumentation])
 
   const lldDiagramIds = useMemo(() => {
-    if (!documentation) return []
-    return getDiagramIdsForView(documentation, 'lld') ?? []
-  }, [documentation])
+    if (!preparedDocumentation) return []
+    return getDiagramIdsForView(preparedDocumentation, 'lld') ?? []
+  }, [preparedDocumentation])
 
   const hldDiagramCount = hldDiagramIds.length
 
   const sharedRendererProps = {
-    documentation: documentation!,
+    documentation: preparedDocumentation!,
     diagrams,
     projectName,
     onDiagramUpdate,
@@ -91,7 +98,7 @@ export function DocumentationPanel({
         )}
       </header>
 
-      {documentation && !isLoading && !error && (
+      {preparedDocumentation && !isLoading && !error && (
         <div className="doc-view-tabs" role="tablist" aria-label="Document sections">
           {VIEW_OPTIONS.map(({ id, label }) => (
             <button
@@ -105,6 +112,9 @@ export function DocumentationPanel({
               {label}
               {id === 'hld' && hldDiagramCount > 0 && (
                 <span className="doc-view-tab-count">{hldDiagramCount}</span>
+              )}
+              {id === 'lld' && lldDiagramIds.length > 0 && (
+                <span className="doc-view-tab-count">{lldDiagramIds.length}</span>
               )}
             </button>
           ))}
@@ -133,7 +143,7 @@ export function DocumentationPanel({
           </div>
         )}
 
-        {!isLoading && !error && documentation && visibleContent && (
+        {!isLoading && !error && preparedDocumentation && (
           <>
             {(missingHld || missingLld) && (
               <div className="warning-banner" role="status">
@@ -157,7 +167,7 @@ export function DocumentationPanel({
             <Suspense fallback={null}>
               <LazyDocumentDownloadBar
                 projectName={projectName}
-                documentation={documentation}
+                documentation={preparedDocumentation}
                 diagrams={diagrams}
                 activeView={activeView}
               />
@@ -167,7 +177,7 @@ export function DocumentationPanel({
               <div className="full-doc-layout">
                 {hldContent && (
                   <MarkdownRenderer
-                    key={`full-hld-${documentation.length}`}
+                    key={`full-hld-${preparedDocumentation.length}`}
                     content={hldContent}
                     hideAllMermaid={hldDiagramCount > 0}
                     {...sharedRendererProps}
@@ -177,7 +187,7 @@ export function DocumentationPanel({
                 {hldDiagramCount > 0 && (
                   <SectionDiagrams
                     view="hld"
-                    documentation={documentation}
+                    documentation={preparedDocumentation}
                     diagrams={diagrams}
                     projectName={projectName}
                     className="section-diagrams-middle"
@@ -187,7 +197,7 @@ export function DocumentationPanel({
 
                 {lldContent ? (
                   <MarkdownRenderer
-                    key={`full-lld-${documentation.length}`}
+                    key={`full-lld-${preparedDocumentation.length}`}
                     content={lldContent}
                     mermaidIndexOffset={hldDiagramCount}
                     {...sharedRendererProps}
@@ -195,8 +205,8 @@ export function DocumentationPanel({
                 ) : (
                   !hldContent && (
                     <MarkdownRenderer
-                      key={`full-all-${documentation.length}`}
-                      content={documentation}
+                      key={`full-all-${preparedDocumentation.length}`}
+                      content={preparedDocumentation}
                       {...sharedRendererProps}
                     />
                   )
@@ -207,7 +217,7 @@ export function DocumentationPanel({
                 {activeView === 'hld' && (
                   <SectionDiagrams
                     view="hld"
-                    documentation={documentation}
+                    documentation={preparedDocumentation}
                     diagrams={diagrams}
                     projectName={projectName}
                     onDiagramUpdate={onDiagramUpdate}
@@ -217,26 +227,38 @@ export function DocumentationPanel({
                 {activeView === 'lld' && (
                   <SectionDiagrams
                     view="lld"
-                    documentation={documentation}
+                    documentation={preparedDocumentation}
                     diagrams={diagrams}
                     projectName={projectName}
                     onDiagramUpdate={onDiagramUpdate}
                   />
                 )}
 
-                <MarkdownRenderer
-                  key={`${activeView}-${documentation.length}`}
-                  content={visibleContent}
-                  sectionDiagramIds={
-                    activeView === 'hld'
-                      ? hldDiagramIds
-                      : activeView === 'lld'
-                        ? lldDiagramIds
-                        : undefined
-                  }
-                  mermaidIndexOffset={activeView === 'lld' ? hldDiagramCount : 0}
-                  {...sharedRendererProps}
-                />
+                {visibleContent ? (
+                  <MarkdownRenderer
+                    key={`${activeView}-${preparedDocumentation.length}`}
+                    content={visibleContent}
+                    sectionDiagramIds={
+                      activeView === 'hld'
+                        ? hldDiagramIds
+                        : activeView === 'lld'
+                          ? lldDiagramIds
+                          : undefined
+                    }
+                    mermaidIndexOffset={activeView === 'lld' ? hldDiagramCount : 0}
+                    {...sharedRendererProps}
+                  />
+                ) : (
+                  activeView === 'lld' && (
+                    <div className="section-diagrams-empty">
+                      <p className="section-diagrams-empty-title">LLD section not found</p>
+                      <p className="section-diagrams-empty-text">
+                        The document is missing a Low-Level Design heading. Regenerate the
+                        document, or open <strong>Full document</strong> to review all content.
+                      </p>
+                    </div>
+                  )
+                )}
               </>
             )}
           </>

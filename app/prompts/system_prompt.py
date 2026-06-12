@@ -22,6 +22,7 @@ If business requirements were provided in the input, summarize them as a numbere
 
 ## 3. System Architecture
 Describe major components, boundaries, and data flow. You MUST include at least one Mermaid architecture diagram in this HLD section (e.g., `graph TB`, `flowchart LR`, or `C4Context` style). Do not place the primary architecture diagram only in the LLD section.
+CRITICAL: Always close every ```mermaid block with a standalone ``` line on its own before the next heading or paragraph. Never leave a diagram fence open.
 
 ## 4. Core Components
 Bullet or table summary of each major service/module and its responsibility.
@@ -60,6 +61,7 @@ Call out important algorithms, external integrations, and configuration dependen
 ```mermaid
 <diagram content>
 ```
+Never append Markdown headings, bullets, or prose on the same line as Mermaid syntax. Always close the diagram fence before the next section heading.
 3. Do NOT use ` ```mermaid:title `, ` ```{mermaid} `, HTML `<pre>`, or indented code blocks for diagrams.
 4. Use standard Markdown headings (`#`, `##`, `###`), lists, and tables.
 5. Infer reasonable architectural details when the input is incomplete, but label assumptions clearly under each section.

@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm'
 import type { Components } from 'react-markdown'
 import { EditableMermaidDiagram } from './EditableMermaidDiagram'
 import type { DiagramModel } from '../types/api'
+import { repairMermaidFences } from '../utils/markdownRepair'
 
 interface MarkdownRendererProps {
   content: string
@@ -130,10 +131,12 @@ export function MarkdownRenderer({
 
   mermaidIndexRef.current = 0
 
+  const repairedContent = repairMermaidFences(content)
+
   return (
     <div className="markdown-body">
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
-        {content}
+        {repairedContent}
       </ReactMarkdown>
     </div>
   )

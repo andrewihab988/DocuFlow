@@ -72,6 +72,14 @@ Start with:
 
 %%{init: {'theme': 'base', 'themeVariables': {'darkMode': true, 'background': '#0c1018', 'primaryColor': '#252830', 'primaryTextColor': '#ffffff', 'primaryBorderColor': '#6eb5ff', 'lineColor': '#6eb5ff', 'textColor': '#ffffff', 'fontFamily': 'Inter, system-ui, sans-serif'}}}%%
 
+ER diagram syntax rules (critical):
+- Use `erDiagram` as the diagram type line.
+- Entity attributes MUST use simple Mermaid format: `type field_name PK` (one type word, one field name, and at most ONE of PK, FK, or UK — never combine keys like `PK FK`).
+- Use Mermaid types: `string`, `int`, `float`, `boolean`, `datetime` — NOT SQL types.
+- NEVER use SQL syntax in attributes: no parentheses, no single quotes, no `ENUM('a','b')`, no `VARCHAR(255)`, no `NOT NULL`.
+- Good: `string user_type` — Bad: `CHAR user_type ENUM('rider', 'driver')`
+- Relationships use: `ENTITY_A ||--o{ ENTITY_B : label`
+
 ### Rules
 - Always include the `%%{init: ...}%%` directive as the first line of every diagram.
 - Use `subgraph` titles for every functional grouping (Observability, Model Serving, Integration, Storage, etc.).

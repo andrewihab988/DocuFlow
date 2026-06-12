@@ -6,7 +6,7 @@ from app.prompts.diagram_style import (
     MERMAID_SEQUENCE_INIT,
 )
 from app.services.diagram_service import infer_diagram_type
-from app.services.mermaid_validator import sanitize_mermaid_source
+from app.services.mermaid_validator import sanitize_mermaid_source, trim_mermaid_source
 
 _INIT_PATTERN = re.compile(r"^\s*%%\{init:", re.IGNORECASE | re.MULTILINE)
 _MERMAID_BLOCK_PATTERN = re.compile(
@@ -28,7 +28,7 @@ def _init_for_type(diagram_type: str | None, source: str) -> str:
 
 def apply_diagram_theme(source: str) -> str:
     """Prepend dark GCP-style init directive when missing."""
-    source = sanitize_mermaid_source(source.strip())
+    source = sanitize_mermaid_source(trim_mermaid_source(source.strip()))
     if _INIT_PATTERN.search(source):
         return source
 

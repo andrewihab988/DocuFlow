@@ -1,7 +1,7 @@
 import type { DiagramModel } from '../types/api'
 import { exportDocumentDocx } from '../services/api'
 import { downloadBlob, slugify } from './download'
-import { embedDiagramImagesInMarkdown, DIAGRAM_EXPORT_SCALE } from './diagramExport'
+import { embedDiagramImagesInMarkdown, WORD_EXPORT_SCALE } from './diagramExport'
 
 export type ExportProgress = (message: string) => void
 
@@ -19,7 +19,7 @@ async function prepareMarkdownForExport(
   onProgress?.(`Rendering diagram 0/${diagramCount}…`)
 
   return embedDiagramImagesInMarkdown(markdown, diagrams, {
-    scale: DIAGRAM_EXPORT_SCALE,
+    scale: WORD_EXPORT_SCALE,
     diagramIds,
     onProgress: (current, total) => {
       onProgress?.(`Rendering diagram ${current}/${total}…`)

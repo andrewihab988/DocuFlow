@@ -4,6 +4,7 @@ from google.genai import types
 from app.config import settings
 from app.prompts.system_prompt import DOC_GENERATION_SYSTEM_PROMPT
 from app.services.diagram_theme import apply_diagram_theme, apply_themes_to_markdown
+from app.services.document_sections import normalize_document_sections
 from app.services.mermaid_validator import normalize_mermaid_blocks
 
 
@@ -58,7 +59,10 @@ class DocGeneratorService:
         if not raw_text:
             raise ValueError("Gemini returned an empty response.")
 
-        return apply_themes_to_markdown(normalize_mermaid_blocks(raw_text.strip()))
+        return normalize_document_sections(
+            apply_themes_to_markdown(normalize_mermaid_blocks(raw_text.strip())),
+            project_name,
+        )
 
     def modify_diagram(
         self,

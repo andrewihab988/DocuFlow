@@ -16,6 +16,8 @@ const CAPTURE_TIMEOUT_MS = 25_000
 const MAX_CANVAS_HEIGHT = 10_000
 const MAX_CANVAS_AREA = 16_000_000
 export const DIAGRAM_EXPORT_SCALE = 3
+/** Word embeds — slightly lower scale to keep page count reasonable. */
+export const WORD_EXPORT_SCALE = 2
 const DIAGRAM_EXPORT_MAX_WIDTH = 3200
 const DIAGRAM_EXPORT_MIN_WIDTH = 1400
 
@@ -294,16 +296,26 @@ export async function embedDiagramImagesInMarkdown(
   let result = markdown
   for (let index = 0; index < blocks.length; index += 1) {
     const match = blocks[index]
+    const blockSource = match[1]?.trim() ?? ''
     const diagramId = options?.diagramIds?.[index] ?? `diagram-${index}`
     const diagram = diagrams.find((item) => item.id === diagramId)
+    const source = diagram?.source ?? blockSource
 
-    if (!diagram || !match[0]) continue
+    if (!match[0]) continue
 
-    const label = diagram.title ?? diagram.id
+    const label = diagram?.title ?? diagramId
     options?.onProgress?.(index + 1, blocks.length)
 
+    if (!source) {
+      result = result.replace(
+        match[0],
+        `\n> _Diagram "${label}" could not be rendered for export._\n`,
+      )
+      continue
+    }
+
     try {
-      const dataUrl = await rasterizeDiagramForDocumentExport(diagramId, diagram.source, scale)
+      const dataUrl = await rasterizeDiagramForDocumentExport(diagramId, source, scale)
       result = result.replace(match[0], `\n![${label}](${dataUrl})\n`)
     } catch {
       result = result.replace(
